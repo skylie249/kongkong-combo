@@ -595,7 +595,9 @@ function pill(c,x,y,s,col,u){c.font=Math.round(20*u)+'px Jua, sans-serif';const 
 const PROTO=1;
 const NET={peer:null,conn:null,host:false,code:'',on:false,last:0,lag:0,ping:0,tries:0,timer:0};
 function peerOpts(){const q=new URLSearchParams(location.search).get('peer');
- if(q){const[h,p]=q.split(':');return{host:h,port:+p||9000,path:'/',secure:location.protocol==='https:'&&h!=='localhost',debug:0}}return{debug:0}}
+ if(q){const[h,p]=q.split(':');return{host:h,port:+p||9000,path:'/',secure:location.protocol==='https:'&&h!=='localhost',debug:0}}
+ // 우리 연결 서버 (방을 만들고 들어갈 때만 써요)
+ return{host:'peer.nexalab.app',port:443,path:'/',secure:true,debug:0}}
 const PID=c=>'kongcombo-'+c+'-k8';
 function send(m){try{if(NET.conn&&NET.conn.open)NET.conn.send(m)}catch(e){}}
 function netClose(){clearTimeout(NET.timer);NET.on=false;const c=NET.conn,p=NET.peer;NET.conn=null;NET.peer=null;try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}}
