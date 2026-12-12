@@ -1,0 +1,17 @@
+{
+  "name": "콤비 펫 런",
+  "short_name": "콤비 펫 런",
+  "description": "두 기기로 같이 달리는 2인 협동 런 게임. 한 명은 점프, 한 명은 장애물 치우기",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#bdeee6",
+  "theme_color": "#3fb6a8",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

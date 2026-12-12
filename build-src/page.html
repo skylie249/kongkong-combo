@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>콤비 펫 런</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3fb6a8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="콤비 펫 런">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 다정한 친구, 12살 눈높이
+IDEA: 두 기기, 두 친구. 한 명은 점프, 한 명은 콩! 치우기. 둘이 같이 누르면 콤비 대시
+COLOUR and TYPE: 민트 하늘 #3fb6a8 + 점프 주황 #ff9a3c + 치우기 분홍 #ff6fa3, 크림 카드 #fff8ec / Jua
+LAYOUT: 가로 화면 기준 달리기 판, 세로면 위아래 하늘·땅이 늘어남. 카드는 가운데
+*/
+:root{--ink:#3b2414;--soft:#7a5a40;--card:#fff8ec;--mt:#3fb6a8;--jp:#ff9a3c;--cl:#ff6fa3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#bdeee6;color:var(--ink);font:17px/1.35 "Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bar{position:fixed;left:0;top:0;padding:max(6px,env(safe-area-inset-top)) 0 0 max(8px,env(safe-area-inset-left));z-index:2;display:none}
+.ib{background:#fff;border:3px solid var(--mt);border-radius:999px;min-width:46px;min-height:46px;font-size:19px;padding:0 12px}
+.ov{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));background:rgba(20,60,60,.45)}
+.ov.on{display:flex}
+.ov.full{background:linear-gradient(170deg,#7fd8cf,#bdeee6 55%,#ffe2b8);align-items:stretch}
+.card{background:var(--card);border:5px solid var(--mt);border-radius:26px;padding:16px 20px;display:flex;flex-direction:column;gap:10px;text-align:center;width:min(480px,100%);max-height:100%;overflow:auto}
+.card h2{margin:0;font-size:30px;font-weight:400;color:var(--mt);line-height:1.1}
+.card p{margin:0}
+.btn{font-size:21px;background:#fff;border:3px solid var(--mt);border-radius:999px;padding:8px 22px;min-height:52px}
+.btn.main{background:var(--mt);color:#fff;font-size:24px}
+.btn.jp{border-color:var(--jp)}.btn.main.jp{background:var(--jp)}
+.btn.cl{border-color:var(--cl)}.btn.main.cl{background:var(--cl)}
+.btn:active,.ib:active{transform:translateY(2px)}
+.btn:disabled{opacity:.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.page{width:min(900px,100%);margin:0 auto;display:flex;flex-direction:column;gap:10px;overflow:auto;padding:4px}
+.top{display:flex;align-items:center;gap:10px}
+.top h2{flex:1;margin:0;font-size:28px;font-weight:400;color:#24524c}
+.title{font-size:clamp(40px,8vmin,68px);color:#fff;margin:0;line-height:1.05;font-weight:400;text-shadow:0 4px 0 var(--jp),0 8px 0 var(--cl),0 0 24px rgba(255,255,255,.5)}
+.sub{color:#24524c;margin:0;font-size:19px}
+#homeArt{width:100%;height:clamp(110px,26vh,200px);display:block}
+.note{font-size:14px;color:var(--soft)}
+.kb{color:var(--soft);font-size:15px}
+@media(hover:none) and (pointer:coarse){.kb{display:none}}
+.code{display:flex;gap:10px;justify-content:center}
+.code b{font-weight:400;font-size:54px;width:62px;height:78px;line-height:78px;background:#fff;border:4px solid var(--mt);border-radius:18px;color:#24524c}
+.code b.e{color:#cfe9e4}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{font-size:28px;min-height:58px;border-radius:18px;border:3px solid #cfe9e4;background:#fff}
+.pad button.go{background:var(--mt);color:#fff;border-color:var(--mt);font-size:20px}
+.status{min-height:22px;color:var(--soft)}
+.status.bad{color:#d93b5c}
+.dots::after{content:'';animation:dd 1.2s steps(4) infinite}
+@keyframes dd{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.lob{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc{background:#fff;border:4px solid #cfe9e4;border-radius:22px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pc canvas{width:140px;height:90px;max-width:100%}
+.pc .who{font-size:15px;color:var(--soft)}
+.pc .nm{font-size:20px}
+.role{border-radius:999px;padding:3px 14px;color:#fff;font-size:19px}
+.role.j{background:var(--jp)}.role.c{background:var(--cl)}
+.pc.j{border-color:var(--jp)}.pc.c{border-color:var(--cl)}
+.lbtn{display:flex;gap:10px}.lbtn .btn{flex:1}.lbtn .main{flex:1.4}
+.pc .sm{font-size:15px;min-height:38px;padding:2px 12px;border-width:2px}
+#petList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr));gap:10px}
+.fr{background:#fff;border:4px solid #cfe9e4;border-radius:22px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.fr canvas{width:120px;height:80px}
+.fr.on{border-color:var(--cl);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--cl)}
+.fr .ab{font-size:13px;color:var(--soft)}
+.big{font-size:56px;line-height:1;color:var(--jp);text-shadow:0 4px 0 #ffe0bf}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:15px}
+.res div{background:#fff;border-radius:14px;padding:6px 2px}.res b{display:block;font-weight:400;font-size:22px}
+.new{color:var(--cl);font-size:22px}
+.recs{display:flex;flex-direction:column;gap:8px;padding-bottom:16px}
+.rc{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 14px;text-align:left}
+.rc .n{font-size:22px;width:34px;color:var(--mt)}
+.rc .s{font-size:22px;flex:1}
+.rc small{color:var(--soft)}
+.gd{display:flex;flex-direction:column;gap:8px;text-align:left}
+.gd div{background:#fff;border-radius:16px;padding:8px 12px}
+.gd b{font-weight:400;color:var(--mt)}
+.gd .j{color:var(--jp)}.gd .c{color:var(--cl)}
+@media(max-height:500px){.card{padding:8px 14px;gap:6px}.card h2{font-size:22px}.btn{min-height:42px;font-size:17px;padding:4px 16px}.btn.main{font-size:19px}.ib{min-width:40px;min-height:40px}#homeArt{height:20vh}.code b{font-size:40px;width:48px;height:58px;line-height:58px}.pad button{min-height:42px;font-size:22px}.pc canvas{height:60px}.big{font-size:40px}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="달리기 놀이판"></canvas>
+<div id="bar"><button class="ib" id="bPause" type="button" aria-label="멈춤 메뉴">II</button></div>
+
+<div class="ov full on" id="o-home"><div class="page" style="justify-content:center;align-items:center;text-align:center;max-width:640px">
+ <h1 class="title">콤비 펫 런</h1>
+ <p class="sub">둘이 같이 달려요! 한 명은 점프, 한 명은 콩! 치우기</p>
+ <canvas id="homeArt"></canvas>
+ <div class="row2" style="width:min(400px,100%)"><button class="btn main jp" id="hHost" type="button">방 만들기</button><button class="btn main cl" id="hJoin" type="button">방 들어가기</button></div>
+ <button class="btn" id="hLocal" type="button" style="width:min(400px,100%)">한 기기로 둘이 하기</button>
+ <div class="row3" style="width:min(400px,100%)"><button class="btn" id="hPet" type="button">내 친구</button><button class="btn" id="hRec" type="button">기록</button><button class="btn" id="hGuide" type="button">방법</button></div>
+ <p class="note" id="hNote"></p>
+</div></div>
+
+<div class="ov" id="o-host"><div class="card">
+ <h2>방을 만들었어요</h2>
+ <p>친구 기기에서 <b style="color:var(--cl);font-weight:400">방 들어가기</b>를 누르고<br>이 번호를 넣어 주세요</p>
+ <div class="code" id="hostCode"><b class="e">·</b><b class="e">·</b><b class="e">·</b><b class="e">·</b></div>
+ <p class="status" id="hostSt"></p>
+ <button class="btn" id="hostCancel" type="button">그만두기</button>
+</div></div>
+
+<div class="ov" id="o-join"><div class="card">
+ <h2>방 번호를 넣어요</h2>
+ <div class="code" id="joinCode"></div>
+ <div class="pad" id="pad"></div>
+ <p class="status" id="joinSt"></p>
+ <button class="btn" id="joinCancel" type="button">그만두기</button>
+</div></div>
+
+<div class="ov full" id="o-lobby"><div class="page" style="justify-content:center;max-width:620px">
+ <div class="card" style="width:100%">
+  <h2 id="lobTitle">친구와 연결됐어요!</h2>
+  <div class="lob" id="lob"></div>
+  <div class="lbtn"><button class="btn" id="lobSwap" type="button">역할 바꾸기</button><button class="btn main" id="lobGo" type="button">출발!</button></div>
+  <p class="status" id="lobSt"></p>
+  <button class="btn" id="lobLeave" type="button">나가기</button>
+ </div>
+</div></div>
+
+<div class="ov full" id="o-pets"><div class="page">
+ <div class="top"><button class="ib" data-back="home" type="button" aria-label="뒤로">&lt;</button><h2>같이 달릴 내 친구</h2></div>
+ <p class="note" style="margin:0 4px">점프를 맡으면 이 친구가 달리고, 치우기를 맡으면 이 친구가 풍선을 타고 따라가요.</p>
+ <div id="petList"></div>
+</div></div>
+
+<div class="ov full" id="o-rec"><div class="page" style="max-width:620px">
+ <div class="top"><button class="ib" data-back="home" type="button" aria-label="뒤로">&lt;</button><h2>우리 팀 기록</h2></div>
+ <div class="recs" id="recList"></div>
+</div></div>
+
+<div class="ov full" id="o-guide"><div class="page" style="max-width:620px">
+ <div class="top"><button class="ib" data-back="home" type="button" aria-label="뒤로">&lt;</button><h2>놀이 방법</h2></div>
+ <div class="gd">
+  <div><b>두 기기로 하기</b><br>한 명이 <b>방 만들기</b>를 누르면 숫자 4개가 나와요. 다른 한 명은 <b>방 들어가기</b>에 그 숫자를 넣어요. 연결할 때만 인터넷이 필요해요. 같은 와이파이면 더 빨라요.</div>
+  <div><b class="j">점프 담당</b><br>화면 아무 데나 톡! (키보드: 스페이스) 낮은 돌, 통나무, 덤불을 뛰어넘어요. 공중에서 한 번 더 누르면 두 번 점프!</div>
+  <div><b class="c">치우기 담당</b><br>화면 아무 데나 톡! (키보드: 스페이스) <b class="c">!</b> 표시가 뜬 커다란 장애물을 콩 치워요. 아무것도 없을 때 누르면 잠깐 쉬어야 해요. 하늘의 비눗방울도 톡 터뜨리면 콩이 나와요.</div>
+  <div><b>콤비 대시</b><br>둘이 잘해서 별 게이지가 꽉 차면, <b>둘이 동시에</b> 눌러요. 무지개처럼 달리면서 장애물을 다 부숴요!</div>
+  <div><b>한 기기로 둘이</b><br>화면 왼쪽은 점프, 오른쪽은 치우기. 키보드는 스페이스·W 점프, 엔터·L 치우기.</div>
+  <div><b>하트</b><br>하트 3개를 같이 써요. 다 잃으면 끝! 가끔 나오는 하트를 먹으면 다시 늘어나요.</div>
+ </div>
+</div></div>
+
+<div class="ov" id="o-res"><div class="card">
+ <h2 id="rTitle">우리 팀 최고!</h2>
+ <div class="big" id="rScore">0</div>
+ <p class="new" id="rNew"></p>
+ <div class="res" id="rStats"></div>
+ <button class="btn main" id="rAgain" type="button">한 번 더!</button>
+ <div class="row2"><button class="btn" id="rLobby" type="button">역할 바꾸기</button><button class="btn" id="rHome" type="button">그만하기</button></div>
+ <p class="status" id="rSt"></p>
+</div></div>
+
+<div class="ov" id="o-pause"><div class="card">
+ <h2>잠깐 쉬어요</h2>
+ <p class="status" id="pSt"></p>
+ <button class="btn main" id="pGo" type="button">계속 달리기</button>
+ <button class="btn" id="pEnd" type="button">여기서 끝내기</button>
+ <p class="kb">Esc: 멈춤 · 스페이스: 계속</p>
+</div></div>
+
+<div class="ov" id="o-msg"><div class="card">
+ <h2 id="mTitle"></h2>
+ <p id="mText"></p>
+ <button class="btn main" id="mOk" type="button">처음으로</button>
+</div></div>
+
+<script>
+/* PeerJS 1.5.5 (MIT License, https://github.com/peers/peerjs) - 두 기기를 WebRTC로 바로 연결해요 */
+/*@@PEER@@*/
+</script>
+<script>
+/*@@CHARS@@*/
+/*@@GAME@@*/
+</script>
+</body>
+</html>
