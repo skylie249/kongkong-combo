@@ -1,7 +1,7 @@
 // 콤비 펫 런 service worker: 게임 파일을 미리 저장해 두고 인터넷 없이도 실행되게 합니다.
 // (두 기기 연결은 방을 만들고 들어갈 때만 인터넷이 필요해요. 한 기기로 둘이 하기는 인터넷 없이 돼요.)
 // 게임을 고친 뒤에는 VERSION을 올려야 새 버전이 받아집니다.
-const VERSION = 'kongkong-combo-v3';
+const VERSION = 'kongkong-combo-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
